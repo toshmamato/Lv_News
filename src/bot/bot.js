@@ -1,4 +1,4 @@
-﻿const { Telegraf, Markup } = require("telegraf");
+const { Telegraf, Markup } = require("telegraf");
 const config = require("../config/env");
 const logger = require("../utils/logger");
 const News = require("../models/News");
@@ -518,6 +518,21 @@ bot.action("admin_post_help", async (ctx) => {
   await ctx.reply("Kanalga post yuborish:\n\n/post Post matni");
 });
 
+bot.on("message", async (ctx) => {
+  const chat = ctx.chat;
+
+  if (!chat || !["group", "supergroup"].includes(chat.type)) {
+    return;
+  }
+
+  logger.log("Forum topic diagnostic", {
+    chatId: chat.id,
+    chatTitle: chat.title || null,
+    messageId: ctx.message.message_id,
+    messageThreadId: ctx.message.message_thread_id ?? null,
+    text: ctx.message.text || null
+  });
+});
 bot.catch((err, ctx) => {
   logger.error(`Telegram update error: ${ctx.updateType}`, err.message);
 });
